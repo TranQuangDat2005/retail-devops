@@ -10,6 +10,7 @@ from retail_devops.rules import RAW_ORDERS_SCHEMA, SILVER_EXPECTATIONS, UNKNOWN_
         ("  DELIVERED ", "delivered"),
         ("cancelled", "canceled"),
         ("Canceled", "canceled"),
+        ("  RETURNED ", "returned"),
         ("lost_in_space", UNKNOWN_STATUS),
         (None, UNKNOWN_STATUS),
     ],

@@ -17,7 +17,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "aws" / "policies"
-OUT = SRC / "out"
 
 
 def main() -> int:
@@ -25,7 +24,9 @@ def main() -> int:
     p.add_argument("--account-id", required=True)
     p.add_argument("--region", required=True)
     p.add_argument("--sub-prefix", required=True)
+    p.add_argument("--output-dir", type=Path, default=SRC / "out")
     a = p.parse_args()
+    out = a.output_dir
 
     acct = a.account_id.replace("-", "").strip()
     if not re.fullmatch(r"\d{12}", acct):
@@ -41,7 +42,7 @@ def main() -> int:
         return 1
 
     values = {"<ACCOUNT_ID>": acct, "<REGION>": a.region, "<GITHUB_SUB_PREFIX>": sub}
-    OUT.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for name in ("trust-policy", "permissions-policy"):
         text = (SRC / f"{name}.template.json").read_text(encoding="utf-8")
         for k, v in values.items():
@@ -50,8 +51,8 @@ def main() -> int:
         if "<" in text:
             print(f"[ERROR] {name}: còn placeholder chưa thay")
             return 1
-        (OUT / f"{name}.json").write_text(text, encoding="utf-8")
-        print(f"[OK] {OUT / (name + '.json')}")
+        (out / f"{name}.json").write_text(text, encoding="utf-8")
+        print(f"[OK] {out / (name + '.json')}")
 
     variables = {
         "AWS_REGION": a.region,
@@ -62,8 +63,8 @@ def main() -> int:
         "SERVING_BUCKET": f"{acct}-retail-devops-serving",
     }
     lines = [f"{k} = {v}" for k, v in variables.items()]
-    (OUT / "github-variables.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[OK] {OUT / 'github-variables.txt'}\n")
+    (out / "github-variables.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[OK] {out / 'github-variables.txt'}\n")
     print("Tên bucket cần tạo:")
     for k in ("LANDING_BUCKET", "ARTIFACTS_BUCKET", "SERVING_BUCKET"):
         print(f"  - {variables[k]}")
